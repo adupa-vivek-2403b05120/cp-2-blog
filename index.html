@@ -3,392 +3,311 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MSEG-Net • Hybrid Multi-Expert Gating Network</title>
+    <title>MSEG-Net • Hybrid Multi-Expert Gating for Brain Tumor Classification</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <style>
-        :root {
-            --primary: #3b82f6;
-        }
-        body {
-            font-family: 'Inter', system-ui, sans-serif;
-        }
+        :root { --primary: #3b82f6; }
+        body { font-family: 'Inter', system-ui, sans-serif; }
         .hero-bg {
-            background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(37, 99, 235, 0.95)),
-                        url('https://images.unsplash.com/photo-1559757148-5e995136c87b?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') center/cover no-repeat;
+            background: linear-gradient(135deg, rgba(15,23,42,0.96), rgba(37,99,235,0.93)),
+                        url('https://images.unsplash.com/photo-1559757148-5e995136c87b?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') center/cover;
         }
-        .glass {
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.15);
-        }
+        .glass { background: rgba(255,255,255,0.06); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.18); }
         .section-title {
-            font-size: 3.2rem;
+            font-size: 3.6rem;
+            font-weight: 900;
             background: linear-gradient(90deg, #60a5fa, #c084fc);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            font-weight: 900;
         }
-        .card-hover {
-            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .card-hover:hover {
-            transform: translateY(-18px) scale(1.03);
-            box-shadow: 0 40px 70px -15px rgb(59 130 246);
-        }
+        .card-hover { transition: all 0.6s cubic-bezier(0.4,0,0.2,1); }
+        .card-hover:hover { transform: translateY(-22px); box-shadow: 0 45px 90px -20px rgb(59 130 246 / 0.35); }
         .metric-number {
-            font-size: 4rem;
+            font-size: 4.5rem;
             font-weight: 900;
             line-height: 1;
             background: linear-gradient(90deg, #60a5fa, #a78bfa);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-        .table-header {
-            background: linear-gradient(90deg, #1e40af, #3b82f6);
-        }
-        .highlight {
-            animation: pulse 2s infinite;
+        .slideshow-container { position: relative; max-width: 100%; margin: auto; overflow: hidden; border-radius: 2.5rem; box-shadow: 0 35px 70px -15px rgba(0,0,0,0.6); }
+        .mySlides { display: none; width: 100%; }
+        .mySlides img { width: 100%; height: auto; display: block; border-radius: 2.5rem; }
+        .slide-caption {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(15,23,42,0.92));
+            color: white; padding: 3rem 2.5rem 2rem;
+            border-bottom-left-radius: 2.5rem; border-bottom-right-radius: 2.5rem;
         }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-200 overflow-x-hidden">
+<body class="bg-slate-950 text-slate-200">
 
-<!-- NAVBAR -->
-<nav class="fixed top-0 w-full bg-slate-950/90 backdrop-blur-xl border-b border-slate-800 z-50">
-    <div class="max-w-screen-2xl mx-auto px-10 py-6 flex items-center justify-between">
-        <div class="flex items-center gap-x-4">
-            <div class="w-11 h-11 bg-gradient-to-br from-blue-500 to-violet-600 rounded-3xl flex items-center justify-center text-3xl font-black shadow-inner">M</div>
-            <h1 class="text-3xl font-black tracking-tighter">MSEG-Net</h1>
+<!-- Navbar -->
+<nav class="fixed top-0 w-full bg-slate-950/95 backdrop-blur-2xl border-b border-slate-800 z-50">
+    <div class="max-w-screen-2xl mx-auto px-10 py-6 flex justify-between items-center">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 rounded-3xl flex items-center justify-center text-3xl font-black shadow-xl">M</div>
+            <span class="text-3xl font-black tracking-tighter">MSEG-Net</span>
         </div>
-        <div class="hidden lg:flex items-center gap-x-10 text-sm font-semibold">
-            <a href="#hero" class="hover:text-blue-400 transition-colors">Overview</a>
-            <a href="#architecture" class="hover:text-blue-400 transition-colors">Architecture</a>
-            <a href="#methodology" class="hover:text-blue-400 transition-colors">Methodology</a>
-            <a href="#results" class="hover:text-blue-400 transition-colors">Results</a>
-            <a href="#literature" class="hover:text-blue-400 transition-colors">Literature</a>
-            <a href="#team" class="hover:text-blue-400 transition-colors">Team</a>
+        <div class="hidden lg:flex gap-10 text-sm font-medium">
+            <a href="#hero" class="hover:text-blue-400 transition">Overview</a>
+            <a href="#architecture" class="hover:text-blue-400 transition">Architecture</a>
+            <a href="#methodology" class="hover:text-blue-400 transition">Methodology</a>
+            <a href="#results" class="hover:text-blue-400 transition">Results</a>
+            <a href="#gallery" class="hover:text-blue-400 transition">Gallery</a>
+            <a href="#team" class="hover:text-blue-400 transition">Team</a>
         </div>
-        <a href="https://github.com" target="_blank"
-           class="px-6 py-3 bg-white/10 hover:bg-white/20 rounded-2xl text-sm font-semibold flex items-center gap-x-2 transition-all">
-            <i class="fab fa-github"></i> GitHub
-        </a>
     </div>
 </nav>
 
-<!-- HERO -->
-<section id="hero" class="hero-bg min-h-screen flex items-center pt-20 relative">
-    <div class="max-w-screen-2xl mx-auto px-10 grid lg:grid-cols-2 gap-16 items-center">
-        <div class="pt-12" data-aos="fade-right">
-            <div class="inline-flex items-center gap-x-3 px-6 py-2.5 bg-white/10 backdrop-blur-xl rounded-3xl border border-white/20 text-blue-300 text-sm font-semibold mb-8">
-                <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
-                STATE-OF-THE-ART MULTIMODAL BRAIN TUMOR CLASSIFICATION
-            </div>
-            
-            <h1 class="text-6xl lg:text-7xl font-black tracking-[-2px] leading-none mb-6">
-                MSEG-Net<br>
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-violet-400 to-purple-400">Hybrid Multi-Expert Gating</span>
-            </h1>
-            
-            <p class="text-2xl text-slate-300 max-w-lg mb-10">
-                98.12% Accuracy • 0.994 AUC • MRI + CT Fusion<br>
-                <span class="text-emerald-400 font-medium">Modality-Specific Mixture-of-Experts with Adaptive Probability Gating</span>
-            </p>
+<!-- Hero - Spacious & Impactful -->
+<section id="hero" class="hero-bg min-h-screen flex items-center pt-20">
+    <div class="max-w-screen-2xl mx-auto px-10 py-28">
+        <div class="grid lg:grid-cols-2 gap-20 items-center">
+            <div data-aos="fade-right">
+                <div class="inline-flex items-center gap-3 px-7 py-3 bg-white/10 backdrop-blur-2xl rounded-3xl border border-white/25 text-blue-300 text-sm font-semibold mb-10">
+                    <div class="w-3 h-3 bg-emerald-400 rounded-full animate-pulse"></div>
+                    98.1% Accuracy • MRI + CT • Clinical-Grade Reliability
+                </div>
+                <h1 class="text-6xl lg:text-[4.2rem] font-black tracking-[-3.5px] leading-none mb-10">
+                    MSEG-Net<br>
+                    <span class="bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">Hybrid Multi-Expert Gating Network</span>
+                </h1>
+                <p class="text-2xl text-slate-300 max-w-2xl leading-relaxed">
+                    A novel modality-specific mixture-of-experts framework with trainable adaptive gating for robust, interpretable brain tumor classification using multimodal MRI and CT images.
+                </p>
 
-            <div class="flex flex-wrap gap-6">
-                <div class="glass rounded-3xl px-8 py-6 text-center min-w-[180px]">
-                    <div class="metric-number">98.12%</div>
-                    <p class="text-slate-400 text-sm tracking-widest">MEAN ACCURACY</p>
-                </div>
-                <div class="glass rounded-3xl px-8 py-6 text-center min-w-[180px]">
-                    <div class="metric-number">97.86%</div>
-                    <p class="text-slate-400 text-sm tracking-widest">F1-SCORE</p>
-                </div>
-                <div class="glass rounded-3xl px-8 py-6 text-center min-w-[180px]">
-                    <div class="metric-number">0.994</div>
-                    <p class="text-slate-400 text-sm tracking-widest">AUC</p>
-                </div>
-            </div>
-
-            <div class="mt-12 flex items-center gap-x-4">
-                <a href="#results" class="px-10 py-5 bg-blue-600 hover:bg-blue-700 rounded-3xl font-bold text-lg flex items-center gap-x-3 transition-all">
-                    EXPLORE RESULTS
-                    <i class="fas fa-arrow-right"></i>
-                </a>
-                <a href="#architecture" class="px-8 py-5 border-2 border-white/40 hover:border-white rounded-3xl font-bold text-lg flex items-center gap-x-3 transition-all">
-                    SEE ARCHITECTURE
-                </a>
-            </div>
-            
-            <p class="text-xs text-slate-400 mt-8 flex items-center gap-x-2">
-                <i class="fas fa-medal text-amber-400"></i>
-                Outperforms individual backbones by up to <span class="font-bold text-emerald-400">4.8%</span> • 9,618 multimodal images • 5-fold stratified CV
-            </p>
-        </div>
-
-        <!-- Right visual -->
-        <div class="relative hidden lg:flex justify-center" data-aos="fade-left">
-            <div class="absolute -inset-10 bg-gradient-to-br from-blue-500/20 to-violet-500/20 rounded-[4rem] blur-3xl"></div>
-            <div class="glass rounded-3xl p-8 max-w-xs w-full text-center relative z-10">
-                <div class="text-7xl mb-6">🧠</div>
-                <h3 class="text-3xl font-bold mb-2">MSEG-Net Hybrid</h3>
-                <p class="text-blue-300 font-medium">Five Expert Backbones + Dynamic Gating</p>
-                <div class="h-px bg-gradient-to-r from-transparent via-blue-400 to-transparent my-8"></div>
-                <div class="grid grid-cols-2 gap-4 text-sm">
-                    <div class="bg-slate-900/70 rounded-2xl py-4">ConvNeXt-Tiny</div>
-                    <div class="bg-slate-900/70 rounded-2xl py-4">Swin Transformer</div>
-                    <div class="bg-slate-900/70 rounded-2xl py-4">EfficientNetV2</div>
-                    <div class="bg-slate-900/70 rounded-2xl py-4">MaxViT-Tiny</div>
-                    <div class="bg-slate-900/70 rounded-2xl py-4 col-span-2">ResNet50 + Adaptive Gating</div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ABSTRACT + CONTRIBUTIONS -->
-<section id="abstract" class="py-24 bg-slate-900">
-    <div class="max-w-screen-2xl mx-auto px-10">
-        <div class="grid lg:grid-cols-12 gap-16">
-            <div class="lg:col-span-7" data-aos="fade-up">
-                <h2 class="section-title mb-8">Abstract</h2>
-                <div class="prose prose-invert text-lg leading-relaxed text-slate-300">
-                    <p>Precise identification of brain tumors through medical imaging is essential for clinical diagnosis and treatment strategies. This research introduces <strong class="text-blue-400">MSEG-Net (Modality-Specific Expert Gating Network)</strong>, a hybrid multi-expert deep learning architecture aimed at effective brain tumor classification utilizing multimodal MRI and CT scans.</p>
-                    <p>Five advanced backbone networks—ConvNeXt-Tiny, EfficientNetV2-S, Swin Transformer-Tiny, MaxViT-Tiny, and ResNet50—are used as modality-specific experts. Instead of traditional feature-level fusion, a trainable gating network performs probability-level fusion, preserving modality-specific traits and dramatically enhancing classification stability.</p>
-                    <p class="text-emerald-400 font-semibold text-2xl mt-8">98.12% ± 0.28 Accuracy • 97.86% ± 0.31 F1 • 0.994 ± 0.002 AUC</p>
-                </div>
-            </div>
-            
-            <div class="lg:col-span-5" data-aos="fade-up" data-aos-delay="200">
-                <div class="glass rounded-3xl p-8 h-full">
-                    <h3 class="font-bold text-2xl mb-8 flex items-center"><i class="fas fa-lightbulb mr-3 text-yellow-400"></i>Key Contributions</h3>
-                    <div class="space-y-6">
-                        <div class="flex gap-4">
-                            <span class="text-4xl font-black text-blue-400">01</span>
-                            <div>Hybrid multi-expert ensemble with modality-specific experts for MRI &amp; CT</div>
-                        </div>
-                        <div class="flex gap-4">
-                            <span class="text-4xl font-black text-blue-400">02</span>
-                            <div>Trainable gating network for dynamic probability-level fusion</div>
-                        </div>
-                        <div class="flex gap-4">
-                            <span class="text-4xl font-black text-blue-400">03</span>
-                            <div>Preservation of modality-specific features while achieving superior robustness</div>
-                        </div>
-                        <div class="flex gap-4">
-                            <span class="text-4xl font-black text-blue-400">04</span>
-                            <div>Comprehensive 5-fold stratified cross-validation on 9,618 multimodal images</div>
-                        </div>
+                <div class="grid grid-cols-3 gap-6 mt-16">
+                    <div class="glass rounded-3xl p-7 text-center">
+                        <div class="metric-number">98.12</div>
+                        <p class="text-xs text-slate-400 tracking-widest mt-2">ACCURACY (±0.28)</p>
+                    </div>
+                    <div class="glass rounded-3xl p-7 text-center">
+                        <div class="metric-number">97.86</div>
+                        <p class="text-xs text-slate-400 tracking-widest mt-2">F1-SCORE (±0.31)</p>
+                    </div>
+                    <div class="glass rounded-3xl p-7 text-center">
+                        <div class="metric-number">0.994</div>
+                        <p class="text-xs text-slate-400 tracking-widest mt-2">AUC (±0.002)</p>
                     </div>
                 </div>
+
+                <div class="mt-16 flex gap-6">
+                    <a href="#results" class="px-12 py-6 bg-blue-600 hover:bg-blue-700 rounded-3xl font-semibold text-lg flex items-center gap-4 transition-all">
+                        View Detailed Results <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <a href="#gallery" class="px-10 py-6 border-2 border-white/40 hover:border-white rounded-3xl font-semibold text-lg transition-all">
+                        System Gallery
+                    </a>
+                </div>
+            </div>
+
+            <div class="hidden lg:flex justify-end" data-aos="fade-left">
+                <div class="glass rounded-3xl p-10 max-w-md">
+                    <div class="text-8xl mb-8 text-center">🧠⚕️</div>
+                    <h3 class="text-3xl font-bold text-center mb-4">Overcoming Inter-Observer Variability</h3>
+                    <p class="text-slate-400 text-center">Reduces manual interpretation errors (15-25%) with adaptive multi-expert fusion.</p>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ARCHITECTURE -->
-<section id="architecture" class="py-24 bg-slate-950">
+<!-- Architecture -->
+<section id="architecture" class="py-28 bg-slate-900">
     <div class="max-w-screen-2xl mx-auto px-10">
-        <div class="text-center mb-16" data-aos="fade-up">
-            <span class="px-5 py-2 bg-blue-500/10 text-blue-400 rounded-3xl text-sm font-bold">3-STAGE PIPELINE</span>
-            <h2 class="section-title mt-4">MSEG-Net Hybrid Architecture</h2>
-            <p class="text-2xl text-slate-400 max-w-2xl mx-auto">Modality-Conditional Experts → Expert Probability Learning → Adaptive Gating Fusion</p>
+        <div class="text-center mb-20" data-aos="fade-up">
+            <h2 class="section-title">Advanced Architecture</h2>
+            <p class="text-xl text-slate-400 mt-4">Three-Stage Modality-Aware Pipeline with Dynamic Gating</p>
         </div>
 
-        <div class="grid md:grid-cols-3 gap-8">
-            <div class="glass rounded-3xl p-8 card-hover" data-aos="fade-up">
-                <div class="text-blue-400 text-5xl mb-6">01</div>
-                <h3 class="text-3xl font-bold mb-3">Modality-Specific Feature Extraction</h3>
-                <p class="text-slate-400">Five independent expert backbones process MRI and CT separately, preserving unique imaging characteristics.</p>
-                <ul class="mt-8 space-y-3 text-sm">
-                    <li class="flex justify-between"><span>ConvNeXt-Tiny</span><span class="text-emerald-400">CNN</span></li>
-                    <li class="flex justify-between"><span>EfficientNetV2-S</span><span class="text-emerald-400">Efficient CNN</span></li>
-                    <li class="flex justify-between"><span>Swin Transformer-Tiny</span><span class="text-emerald-400">Transformer</span></li>
-                    <li class="flex justify-between"><span>MaxViT-Tiny</span><span class="text-emerald-400">Multi-Axis Attention</span></li>
-                    <li class="flex justify-between"><span>ResNet50</span><span class="text-emerald-400">Residual CNN</span></li>
+        <div class="grid md:grid-cols-3 gap-10">
+            <div class="glass rounded-3xl p-10 card-hover" data-aos="fade-up">
+                <div class="text-blue-400 text-6xl mb-6 font-light">01</div>
+                <h3 class="text-3xl font-bold mb-5">Modality-Specific Experts</h3>
+                <p class="text-slate-400 mb-6">Five powerful backbones extract hierarchical features independently for MRI and CT:</p>
+                <ul class="space-y-3 text-sm text-slate-300">
+                    <li>• ConvNeXt-Tiny (CNN)</li>
+                    <li>• EfficientNetV2-S</li>
+                    <li>• Swin Transformer-Tiny (Attention)</li>
+                    <li>• MaxViT-Tiny (Multi-axis)</li>
+                    <li>• ResNet50 (Residual)</li>
                 </ul>
             </div>
-
-            <div class="glass rounded-3xl p-8 card-hover relative" data-aos="fade-up" data-aos-delay="150">
-                <div class="absolute -top-4 right-6 bg-emerald-400 text-slate-950 text-xs font-bold px-6 py-1 rounded-3xl">GATING CORE</div>
-                <div class="text-violet-400 text-5xl mb-6">02</div>
-                <h3 class="text-3xl font-bold mb-3">Probability-Level Expert Learning</h3>
-                <p class="text-slate-400">Each expert produces independent tumor probability predictions using modality-specific classifiers.</p>
-                <div class="mt-12 bg-slate-900/70 rounded-2xl p-6 text-center font-mono text-xs leading-relaxed">
-                    P(y=1 | x, m) = σ(Classifier(Expert<sub>m</sub>(x)))
+            <div class="glass rounded-3xl p-10 card-hover" data-aos="fade-up" data-aos-delay="150">
+                <div class="text-violet-400 text-6xl mb-6 font-light">02</div>
+                <h3 class="text-3xl font-bold mb-5">Probability-Level Learning</h3>
+                <p class="text-slate-400">Each expert outputs tumor probability using sigmoid activation and focal loss to handle class imbalance.</p>
+                <div class="mt-8 p-6 bg-slate-950/70 rounded-2xl font-mono text-xs">
+                    P(y=1|x,m) = σ(Classifier(Expert_m(x)))
                 </div>
             </div>
-
-            <div class="glass rounded-3xl p-8 card-hover" data-aos="fade-up" data-aos-delay="300">
-                <div class="text-purple-400 text-5xl mb-6">03</div>
-                <h3 class="text-3xl font-bold mb-3">Adaptive Gating-Based Fusion</h3>
-                <p class="text-slate-400">Learnable gating network dynamically weights expert predictions based on confidence scores.</p>
-                <div class="mt-8 p-6 border border-dashed border-purple-400/40 rounded-2xl text-center">
-                    <span class="font-semibold">Final Prediction = Σ [g<sub>i</sub> × Expert<sub>i</sub>]</span><br>
-                    <span class="text-xs text-slate-400">where g = Softmax(GatingNetwork)</span>
+            <div class="glass rounded-3xl p-10 card-hover relative" data-aos="fade-up" data-aos-delay="300">
+                <div class="absolute -top-5 right-8 bg-emerald-500 text-slate-950 px-6 py-2 text-xs font-bold rounded-3xl shadow">GATING</div>
+                <div class="text-emerald-400 text-6xl mb-6 font-light">03</div>
+                <h3 class="text-3xl font-bold mb-5">Adaptive Gating Fusion</h3>
+                <p class="text-slate-400">Learnable two-layer gating network computes confidence weights and performs dynamic probability fusion.</p>
+                <div class="mt-8 p-6 bg-slate-950/70 rounded-2xl font-mono text-xs">
+                    Ŷ = Σ g_i · P_i    where g = Softmax(GatingNet)
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- METHODOLOGY -->
-<section id="methodology" class="py-24 bg-slate-900">
+<!-- Methodology -->
+<section id="methodology" class="py-28 bg-slate-950">
     <div class="max-w-screen-2xl mx-auto px-10">
-        <h2 class="section-title text-center mb-16">Methodology</h2>
+        <h2 class="section-title text-center mb-20">Detailed Methodology</h2>
         
-        <div class="grid lg:grid-cols-12 gap-10">
-            <!-- Dataset -->
-            <div class="lg:col-span-5 glass rounded-3xl p-10" data-aos="fade-up">
-                <h3 class="text-2xl font-bold mb-6">Dataset &amp; Preprocessing</h3>
-                <div class="bg-slate-950 rounded-2xl p-6 mb-8">
-                    <table class="w-full">
-                        <tr><td class="py-3 text-slate-400">Total Images</td><td class="text-right font-semibold">9,618</td></tr>
-                        <tr><td class="py-3 text-slate-400">MRI Images</td><td class="text-right font-semibold">5,000</td></tr>
-                        <tr><td class="py-3 text-slate-400">CT Images</td><td class="text-right font-semibold">4,618</td></tr>
-                        <tr><td class="py-3 text-slate-400">Tumor Cases</td><td class="text-right font-semibold">5,318</td></tr>
-                        <tr><td class="py-3 text-emerald-400">Stratified 5-Fold CV</td><td class="text-right font-semibold text-emerald-400">Used</td></tr>
-                    </table>
+        <div class="grid lg:grid-cols-12 gap-16">
+            <div class="lg:col-span-5 glass rounded-3xl p-12" data-aos="fade-up">
+                <h3 class="text-2xl font-bold mb-8">Dataset Statistics</h3>
+                <div class="bg-slate-900 rounded-2xl p-8 space-y-6">
+                    <div class="flex justify-between"><span class="text-slate-400">Total Images</span><span class="font-semibold">9,618</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">MRI / CT</span><span class="font-semibold">5,000 / 4,618</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Tumor / Healthy</span><span class="font-semibold">5,318 / 4,300</span></div>
+                    <div class="flex justify-between"><span class="text-emerald-400">Validation</span><span class="font-semibold text-emerald-400">Stratified 5-Fold CV</span></div>
                 </div>
-                <p class="text-slate-400">Advanced augmentation: rotation, brightness/contrast, Gaussian noise, elastic deformation</p>
+                <p class="text-slate-400 mt-10 text-sm">Images resized to 224×224 with intensity normalization and extensive augmentation (rotation, noise, elastic deformation).</p>
             </div>
 
-            <!-- Algorithm -->
             <div class="lg:col-span-7" data-aos="fade-up" data-aos-delay="100">
-                <div class="glass rounded-3xl p-10">
-                    <h3 class="font-bold text-2xl mb-6">MSEG-Net Hybrid Algorithm</h3>
-                    <pre class="bg-slate-950 text-emerald-300 p-8 rounded-2xl text-sm overflow-auto font-mono leading-relaxed">
-1. Resize &amp; Normalize images (224×224)
-2. Load 5 pretrained experts per modality
-3. Extract features independently
-4. Compute expert probabilities
-5. Gating network → confidence weights
-6. Final prediction = Σ (weight × prob)
-7. AdamW + Cosine Annealing + Focal Loss
-                    </pre>
+                <div class="glass rounded-3xl p-12">
+                    <h3 class="text-2xl font-bold mb-8">Core Algorithm Steps</h3>
+                    <ol class="space-y-8 text-slate-300">
+                        <li><span class="font-mono bg-slate-900 px-4 py-1 rounded">1.</span> Preprocess & augment images (224×224)</li>
+                        <li><span class="font-mono bg-slate-900 px-4 py-1 rounded">2.</span> Load ImageNet-pretrained experts & replace classifiers</li>
+                        <li><span class="font-mono bg-slate-900 px-4 py-1 rounded">3.</span> Modality-specific feature extraction</li>
+                        <li><span class="font-mono bg-slate-900 px-4 py-1 rounded">4.</span> Compute per-expert tumor probabilities</li>
+                        <li><span class="font-mono bg-slate-900 px-4 py-1 rounded">5.</span> Gating network generates dynamic weights</li>
+                        <li><span class="font-mono bg-slate-900 px-4 py-1 rounded">6.</span> Final fused prediction + AdamW + Cosine LR</li>
+                    </ol>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- RESULTS -->
-<section id="results" class="py-24 bg-slate-950">
+<!-- Results -->
+<section id="results" class="py-28 bg-slate-900">
     <div class="max-w-screen-2xl mx-auto px-10">
-        <h2 class="section-title text-center mb-6">Experimental Results</h2>
-        <p class="text-center text-xl text-slate-400 mb-16">5-Fold Stratified Cross-Validation • Statistically Significant Improvements</p>
+        <h2 class="section-title text-center mb-6">Comprehensive Results</h2>
+        <p class="text-center text-slate-400 text-lg mb-16">5-Fold Stratified Cross-Validation • Statistically Significant (p &lt; 0.05)</p>
 
-        <div class="grid md:grid-cols-2 gap-8">
-            <!-- Table 1 -->
-            <div class="glass rounded-3xl p-8" data-aos="fade-up">
-                <h3 class="text-xl font-bold mb-6 text-center">MSEG-Net vs Individual Backbones</h3>
+        <div class="grid md:grid-cols-2 gap-12">
+            <div class="glass rounded-3xl p-10" data-aos="fade-up">
+                <h4 class="font-bold mb-8 text-center">Backbone Comparison</h4>
                 <table class="w-full text-sm">
-                    <thead class="table-header text-white">
-                        <tr>
-                            <th class="text-left py-4 px-6 rounded-tl-3xl">Model</th>
-                            <th class="py-4 px-6 text-center">Accuracy (%)</th>
-                            <th class="py-4 px-6 text-center rounded-tr-3xl">AUC</th>
-                        </tr>
+                    <thead class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+                        <tr><th class="py-5 px-8 text-left">Model</th><th class="py-5 text-center">Accuracy (%)</th><th class="py-5 text-center">AUC</th></tr>
                     </thead>
                     <tbody class="divide-y divide-slate-700">
-                        <tr class="hover:bg-slate-800/50"><td class="px-6 py-5">ResNet50</td><td class="text-center">96.82</td><td class="text-center">0.99</td></tr>
-                        <tr class="hover:bg-slate-800/50"><td class="px-6 py-5">EfficientNetV2-S</td><td class="text-center">97.21</td><td class="text-center">0.99</td></tr>
-                        <tr class="hover:bg-slate-800/50"><td class="px-6 py-5">Swin Transformer-Tiny</td><td class="text-center">97.64</td><td class="text-center">0.99</td></tr>
-                        <tr class="hover:bg-slate-800/50"><td class="px-6 py-5">ConvNeXt-Tiny</td><td class="text-center">97.72</td><td class="text-center">0.99</td></tr>
-                        <tr class="hover:bg-slate-800/50"><td class="px-6 py-5">MaxViT-Tiny</td><td class="text-center">97.85</td><td class="text-center">0.99</td></tr>
-                        <tr class="bg-emerald-500/10 text-emerald-400 font-bold"><td class="px-6 py-5">MSEG-Net Hybrid</td><td class="text-center">98.12</td><td class="text-center">0.994</td></tr>
+                        <tr><td class="px-8 py-5">ResNet50</td><td class="text-center">96.82</td><td class="text-center">0.99</td></tr>
+                        <tr><td class="px-8 py-5">EfficientNetV2-S</td><td class="text-center">97.21</td><td class="text-center">0.99</td></tr>
+                        <tr><td class="px-8 py-5">Swin Transformer-Tiny</td><td class="text-center">97.64</td><td class="text-center">0.99</td></tr>
+                        <tr class="bg-emerald-400/10 font-bold text-emerald-400"><td class="px-8 py-5">MSEG-Net (Proposed)</td><td class="text-center">98.12</td><td class="text-center">0.994</td></tr>
                     </tbody>
                 </table>
             </div>
 
-            <!-- Ablation -->
-            <div class="glass rounded-3xl p-8" data-aos="fade-up" data-aos-delay="100">
-                <h3 class="text-xl font-bold mb-6 text-center">Multi-Modal Ablation Study</h3>
+            <div class="glass rounded-3xl p-10" data-aos="fade-up" data-aos-delay="100">
+                <h4 class="font-bold mb-8 text-center">Multi-Modal Ablation</h4>
                 <table class="w-full text-sm">
-                    <thead class="table-header text-white">
-                        <tr>
-                            <th class="text-left py-4 px-6 rounded-tl-3xl">Configuration</th>
-                            <th class="py-4 px-6 text-center">Accuracy (%)</th>
-                            <th class="py-4 px-6 text-center rounded-tr-3xl">AUC</th>
-                        </tr>
+                    <thead class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+                        <tr><th class="py-5 px-8 text-left">Configuration</th><th class="py-5 text-center">Accuracy (%)</th><th class="py-5 text-center">AUC</th></tr>
                     </thead>
                     <tbody class="divide-y divide-slate-700">
-                        <tr><td class="px-6 py-5">MRI Only</td><td class="text-center">95.83</td><td class="text-center">0.98</td></tr>
-                        <tr><td class="px-6 py-5">CT Only</td><td class="text-center">94.96</td><td class="text-center">0.98</td></tr>
-                        <tr class="bg-violet-500/10 text-violet-400 font-bold"><td class="px-6 py-5">MRI + CT Fusion (Proposed)</td><td class="text-center">98.12</td><td class="text-center">0.994</td></tr>
+                        <tr><td class="px-8 py-5">MRI Only</td><td class="text-center">95.83</td><td class="text-center">0.98</td></tr>
+                        <tr><td class="px-8 py-5">CT Only</td><td class="text-center">94.96</td><td class="text-center">0.98</td></tr>
+                        <tr class="bg-violet-400/10 font-bold text-violet-400"><td class="px-8 py-5">MRI + CT Fusion</td><td class="text-center">98.12</td><td class="text-center">0.994</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
+    </div>
+</section>
 
-        <div class="text-center mt-16 text-sm text-slate-400">
-            Statistical significance (paired t-test): p &lt; 0.01 vs all baselines • 5-fold mean ± std shown
+<!-- Gallery -->
+<section id="gallery" class="py-28 bg-slate-950">
+    <div class="max-w-screen-2xl mx-auto px-10">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <h2 class="section-title">System Interface Gallery</h2>
+            <p class="text-slate-400">Interactive screenshots of the advanced MSEG-Net platform</p>
+        </div>
+
+        <div class="slideshow-container mx-auto max-w-5xl" data-aos="fade-up">
+            <div class="mySlides"><img src="images/image-1.png" alt="MSEG-Net Interface 1"><div class="slide-caption"><h3 class="text-2xl font-semibold">Input &amp; Modality Selection</h3><p class="opacity-90">Upload MRI/CT scans for expert analysis</p></div></div>
+            <div class="mySlides"><img src="images/image-2.png" alt="MSEG-Net Interface 2"><div class="slide-caption"><h3 class="text-2xl font-semibold">Gating &amp; Expert Visualization</h3><p class="opacity-90">Selectiopn of image</p></div></div>
+            <div class="mySlides"><img src="images/image-3.png" alt="MSEG-Net Interface 3"><div class="slide-caption"><h3 class="text-2xl font-semibold">Classification Results</h3><p class="opacity-90">Final prediction with probability scores &amp; interpretability</p></div></div>
+
+            <a class="prev absolute left-8 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-black text-white w-14 h-14 flex items-center justify-center rounded-full text-4xl cursor-pointer transition" onclick="plusSlides(-1)">❮</a>
+            <a class="next absolute right-8 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-black text-white w-14 h-14 flex items-center justify-center rounded-full text-4xl cursor-pointer transition" onclick="plusSlides(1)">❯</a>
+        </div>
+
+        <div class="flex justify-center gap-4 mt-10">
+            <span onclick="currentSlide(1)" class="dot w-5 h-5 bg-slate-600 hover:bg-blue-400 rounded-full cursor-pointer transition"></span>
+            <span onclick="currentSlide(2)" class="dot w-5 h-5 bg-slate-600 hover:bg-blue-400 rounded-full cursor-pointer transition"></span>
+            <span onclick="currentSlide(3)" class="dot w-5 h-5 bg-slate-600 hover:bg-blue-400 rounded-full cursor-pointer transition"></span>
         </div>
     </div>
 </section>
 
-<!-- LITERATURE -->
-<section id="literature" class="py-24 bg-slate-900">
-    <div class="max-w-screen-2xl mx-auto px-10">
-        <h2 class="section-title text-center mb-16">Literature Comparison</h2>
-        <div class="overflow-x-auto">
-            <table class="w-full min-w-[900px] text-sm glass rounded-3xl overflow-hidden">
-                <thead>
-                    <tr class="bg-gradient-to-r from-blue-600 to-violet-600 text-white">
-                        <th class="px-8 py-6 text-left">Study</th>
-                        <th class="px-8 py-6 text-center">Modality</th>
-                        <th class="px-8 py-6 text-center">Method</th>
-                        <th class="px-8 py-6 text-center">Accuracy</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-700 text-slate-300">
-                    <tr><td class="px-8 py-5">YOLOv7 (2025)</td><td class="text-center">MRI</td><td class="text-center">Transfer Learning CNN</td><td class="text-center">94.50%</td></tr>
-                    <tr><td class="px-8 py-5">CNN + Aug (2019)</td><td class="text-center">MRI</td><td class="text-center">CNN + Augmentation</td><td class="text-center">95.10%</td></tr>
-                    <tr><td class="px-8 py-5">DWT + CNN (2020)</td><td class="text-center">MRI</td><td class="text-center">DWT + CNN</td><td class="text-center">96.00%</td></tr>
-                    <tr><td class="px-8 py-5">Hybrid CNN (2018)</td><td class="text-center">CT</td><td class="text-center">Hybrid CNN</td><td class="text-center">96.80%</td></tr>
-                    <tr><td class="px-8 py-5">Hybrid Transfer (2025)</td><td class="text-center">MRI</td><td class="text-center">Hybrid Transfer Learning</td><td class="text-center">97.20%</td></tr>
-                    <tr class="bg-emerald-400/10 text-emerald-400 font-bold"><td class="px-8 py-5">MSEG-Net (Ours)</td><td class="text-center">MRI + CT</td><td class="text-center">Multi-Expert Gated Fusion</td><td class="text-center">98.12%</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</section>
-
-<!-- TEAM -->
-<section id="team" class="py-24 bg-slate-950">
-    <div class="max-w-screen-2xl mx-auto px-10">
-        <h2 class="section-title text-center mb-16">Research Team</h2>
-        <div class="grid md:grid-cols-2 gap-12 max-w-4xl mx-auto">
-            <div class="glass rounded-3xl p-10 card-hover text-center">
-                <div class="mx-auto w-28 h-28 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-3xl flex items-center justify-center text-6xl mb-6 shadow-2xl">👨‍🏫</div>
+<!-- Team -->
+<section id="team" class="py-28 bg-slate-900">
+    <div class="max-w-screen-2xl mx-auto px-10 text-center">
+        <h2 class="section-title mb-20">Research Team</h2>
+        <div class="grid md:grid-cols-2 gap-16 max-w-5xl mx-auto">
+            <div class="glass rounded-3xl p-14 card-hover">
+                <div class="text-8xl mb-10">👨‍🏫</div>
                 <h3 class="text-3xl font-bold">Mohammed Ali Shaik</h3>
-                <p class="text-blue-400">Associate Professor • School of Computer Science &amp; Artificial Intelligence</p>
-                <p class="text-slate-400 mt-6">SR University, Warangal, Telangana-506371, India</p>
-                <a href="mailto:niharali@gmail.com" class="mt-8 block text-blue-300 hover:text-white">niharali@gmail.com</a>
+                <p class="text-blue-400 mt-2">Associate Professor</p>
+                <p class="text-slate-400 mt-8">School of Computer Science &amp; Artificial Intelligence<br>SR University, Warangal, Telangana</p>
+                <a href="mailto:niharali@gmail.com" class="block mt-10 text-blue-300 hover:text-white">niharali@gmail.com</a>
             </div>
-            <div class="glass rounded-3xl p-10 card-hover text-center">
-                <div class="mx-auto w-28 h-28 bg-gradient-to-br from-violet-500 to-purple-400 rounded-3xl flex items-center justify-center text-6xl mb-6 shadow-2xl">👨‍💻</div>
+            <div class="glass rounded-3xl p-14 card-hover">
+                <div class="text-8xl mb-10">👨‍💻</div>
                 <h3 class="text-3xl font-bold">Adupa Vivek</h3>
-                <p class="text-blue-400">Lead Researcher • School of Computer Science &amp; Artificial Intelligence</p>
-                <p class="text-slate-400 mt-6">SR University, Warangal, Telangana-506371, India</p>
-                <a href="mailto:adupavivek1234@gmail.com" class="mt-8 block text-blue-300 hover:text-white">adupavivek1234@gmail.com</a>
+                <p class="text-blue-400 mt-2">Lead Researcher</p>
+                <p class="text-slate-400 mt-8">School of Computer Science &amp; Artificial Intelligence<br>SR University, Warangal, Telangana</p>
+                <a href="mailto:adupavivek1234@gmail.com" class="block mt-10 text-blue-300 hover:text-white">adupavivek1234@gmail.com</a>
             </div>
         </div>
     </div>
 </section>
 
-<!-- FOOTER -->
-<footer class="bg-black py-12 border-t border-slate-800 text-slate-400 text-center text-sm">
+<footer class="bg-black py-16 text-center text-slate-400 text-sm border-t border-slate-800">
     <div class="max-w-screen-2xl mx-auto px-10">
-        MSEG-Net • Hybrid Multi-Expert Fusion Framework for Robust Brain Tumor Classification<br>
+        MSEG-Net: Hybrid Multi-Expert Fusion Framework for Robust Brain Tumor Classification using Multimodal MRI &amp; CT Images<br>
         © 2026 • SR University, Warangal, Telangana, India
     </div>
 </footer>
 
 <script>
-    AOS.init({ duration: 1000, once: true });
+    AOS.init({ duration: 1100, once: true });
+
+    let slideIndex = 1;
+    showSlides(slideIndex);
+
+    function plusSlides(n) { showSlides(slideIndex += n); }
+    function currentSlide(n) { showSlides(slideIndex = n); }
+
+    function showSlides(n) {
+        let slides = document.getElementsByClassName("mySlides");
+        let dots = document.getElementsByClassName("dot");
+        if (n > slides.length) slideIndex = 1;
+        if (n < 1) slideIndex = slides.length;
+        for (let i = 0; i < slides.length; i++) slides[i].style.display = "none";
+        for (let i = 0; i < dots.length; i++) dots[i].className = dots[i].className.replace(" bg-blue-400", "");
+        slides[slideIndex-1].style.display = "block";
+        dots[slideIndex-1].className += " bg-blue-400";
+    }
+
+    setInterval(() => plusSlides(1), 6500);
 </script>
 </body>
 </html>
